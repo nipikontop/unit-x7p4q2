@@ -356,7 +356,7 @@ mv:2,set:{timer:true,sound:true,start:'2026-12-21',goal:4,kcal:3000,prot:110,acc
 };
 const WARM={up:['5 min Rad oder Rudergerät','Außenrotation Band 2 × 15','Band Pull-Aparts 2 × 15','Scapula-Pull-ups 1 × 10','2–3 Aufwärmsätze'],leg:['5 min Rad','Ankle Dorsiflexion 10 pro Seite','Spanish Squat 3 × 30–45 s','3 Aufwärmsätze'],run:['8–10 min einlaufen','3 × 20 s Steigerung']};
 const KINDS={kg:'Gewicht + Wdh.',bw:'Zusatzgewicht + Wdh.',reps:'Nur Wdh.',total:'Wdh.-Ziel gesamt',sec:'Zeit (s)',check:'Abhaken'};
-const TESTS={run12:{n:'12-min-Lauf',u:'m',hi:true,norm:2400,goal:2800},pendel:{n:'Pendellauf',u:'s',hi:false,norm:10.3,goal:9.8},pull:{n:'Klimmzüge max',u:'Wdh.',hi:true,goal:17},dip:{n:'Dips max',u:'Wdh.',hi:true,goal:20},push:{n:'Liegestütze max',u:'Wdh.',hi:true},incline8:{n:'Schrägbank 8 Wdh.',u:'kg',hi:true},squat8:{n:'Kniebeuge 8 Wdh.',u:'kg',hi:true}};
+const TESTS={run12:{n:'12-min-Lauf',u:'m',hi:true,norm:2400,goal:2800},pendel:{n:'Pendellauf',u:'s',hi:false,norm:10.3,goal:9.8},pull:{n:'Klimmzüge max',u:'Wdh.',hi:true,goal:20},dip:{n:'Dips max',u:'Wdh.',hi:true,goal:25},push:{n:'Liegestütze max',u:'Wdh.',hi:true,goal:65},incline8:{n:'Schrägbank 8 Wdh.',u:'kg',hi:true,goal:22},squat8:{n:'Kniebeuge 8 Wdh.',u:'kg',hi:true}};
 const RUNW={1:[6,400,90,0],2:[7,400,90,0],3:[8,400,90,0],5:[4,800,120,0],6:[5,800,120,0],7:[3,1200,150,0],9:[3,1000,150,.5],10:[2,1600,180,0],11:[4,800,120,.5]};
 const PULLGOAL={0:35,1:35,2:40,3:45,4:25,5:45,6:50,7:55,8:30,9:50,10:55,11:60,12:30};
 
@@ -391,7 +391,14 @@ function runPlan(d){const w=weekNo(d);if(deload(w))return{test:true};const r=RUN
 const easyMin=w=>{const b=block(Math.max(w,1));return(b===1?20:b===2?25:30)-(deload(w)?5:0)};
 const sortedDates=()=>Object.keys(S.days).sort();
 function lastSession(id,before){const ds=sortedDates();for(let i=ds.length-1;i>=0;i--){const d=ds[i];if(d>=before)continue;const a=S.days[d].sets?.[id];if(a&&a.some(x=>x&&x.d))return{date:d,sets:a.map(x=>x&&x.d?x:null)}}return null}
-function suggest(ex,id,d){const L=lastSession(id,d);if(!L)return null;const s=L.sets.filter(x=>x&&x.r!=null);if(!s.length)return null;const w=Math.max(...s.map(x=>x.w||0));const dl=deload(weekNo(d));const hit=!dl&&ex.hi&&s.length>=ex.s&&s.every(x=>(x.w||0)>=w&&x.r>=ex.hi);return{date:L.date,L,w,up:!!hit,next:hit?Math.round((w+(+ex.inc||2.5))*100)/100:w}}
+function suggest(ex,id,d){const L=lastSession(id,d);if(!L)return null;const s=L.sets.filter(x=>x&&x.r!=null);if(!s.length)return null;
+ const cnt={};s.forEach(x=>{const k=x.w||0;cnt[k]=(cnt[k]||0)+1});const w=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a-b)[0];
+ const inc=+ex.inc||2.5,dl=deload(weekNo(d)),R=v=>Math.round(v*100)/100,avg=s.reduce((q,x)=>q+x.r,0)/s.length,top=Math.max(...s.map(x=>x.r));
+ let up=false,down=false,next=w;
+ if(!dl&&ex.hi&&top>=ex.hi+5){up=true;next=R(w+2*inc)}
+ else if(!dl&&ex.hi&&s.length>=ex.s&&s.every(x=>(x.w||0)>=w&&x.r>=ex.hi)){up=true;next=R(w+inc)}
+ else if(ex.k==='kg'&&ex.lo&&avg<ex.lo-1){const ls=s[s.length-1];const t=Math.floor((ls.w||0)*(1+ls.r/30)/(1+ex.lo/30)/inc)*inc;if(t<w){down=true;next=R(Math.max(inc,t))}}
+ return{date:L.date,L,w,up,down,next}}
 function bodyW(d){const ds=sortedDates();for(let i=ds.length-1;i>=0;i--)if(ds[i]<=d&&S.days[ds[i]].wt)return S.days[ds[i]].wt;return 56}
 function exProg(id,d,w,gym){const ex=P.lib[id];if(!ex)return{tot:0,done:0};const D=peek(d),n=nSets(ex,w,gym);if(ex.k==='total'){const sum=(D.sets[id]||[]).reduce((a,x)=>a+(x&&x.d?(x.r||0):0),0);return{tot:1,done:sum>=pullGoal(w)?1:0,sum}}if(ex.k==='check'){let c=0;for(let i=0;i<n;i++)if(D.chk[id+':'+i])c++;return{tot:n,done:c}}return{tot:n,done:Math.min(n,(D.sets[id]||[]).filter(x=>x&&x.d).length)}}
 function progress(d){const t=tplFor(d),w=weekNo(d),gym=isGym(t),D=peek(d);let tot=0,done=0;for(const id of t.ex||[]){const p=exProg(id,d,w,gym);tot+=p.tot;done+=p.done}
@@ -467,14 +474,14 @@ function renderSheet(){const el=$('#sheet');const id=S.open;if(!id||!P.lib[id]){
  const list=sheetList(d),pos=list.indexOf(id);const open=list.filter(x=>{if(x===id)return false;const p=exProg(x,d,w,gym);return p.done<p.tot});const nxt=open.filter(x=>list.indexOf(x)>pos).concat(open.filter(x=>list.indexOf(x)<pos));
  let h=`<div class="sh" id="shs"><div class="wrap"><div class="shh"><span>${pos+1} / ${list.length} · ${esc(t.title)}</span><button class="x" data-act="close" aria-label="Schließen">✕</button></div>
  <div><h1>${esc(ex.n)}</h1><p class="sub" style="margin-top:5px">${esc(presTxt(ex,n))}${ex.rest?' · Pause '+mmss(ex.rest):''}${ex.t?' · '+esc(ex.t):''}</p></div>`;
- if(sg)h+=sg.up?`<div class="tip up">↑ Steigern auf ${de(sg.next)} kg – letztes Mal alles geschafft</div>`:`<div class="tip">Ziel: ${ex.hi} Wdh. in allen Sätzen mit ${de(sg.w)} kg${deload(w)?' (Deload)':''}</div>`;
+ if(sg)h+=sg.up?`<div class="tip up">↑ Steigern auf ${ex.k==='bw'?'+':''}${de(sg.next)} kg – letztes Mal zu leicht</div>`:sg.down?`<div class="tip">↓ Leichter: ${de(sg.next)} kg – letztes Mal zu wenig Wdh. Ziel ${ex.lo}–${ex.hi} Wdh.</div>`:`<div class="tip">Ziel: ${ex.hi} Wdh. in allen Sätzen mit ${de(sg.w)} kg${deload(w)?' (Deload)':''}</div>`;
  else if(L)h+=`<div class="tip">Zuletzt ${fmtS(L.date)}: ${esc(lastTxt(ex,L))}</div>`;
  h+=`<section class="card">`;
  if(ex.k==='total'){const sum=a.reduce((q,x)=>q+(x&&x.d?(x.r||0):0),0),g=pullGoal(w);h+=`<div class="sum"><b>${sum}</b><span>von ${g} Wdh.</span></div>${bar(sum/g)}<div style="height:14px"></div>`}
  const rows=Math.max(n,a.length),two=ex.k==='kg'||ex.k==='bw';
  for(let i=0;i<rows;i++){const s=a[i]||{},on=!!s.d,ls=L&&L.sets[i];
   const wv=s.w!=null?s.w:(sg?sg.next:(ls&&ls.w!=null?ls.w:(ex.k==='bw'?0:'')));
-  const rv=s.r!=null?s.r:(ls&&ls.r!=null&&!(sg&&sg.up)?ls.r:(two?(ex.lo||''):''));
+  const rv=s.r!=null?s.r:(ls&&ls.r!=null&&!(sg&&(sg.up||sg.down||sg.next!==(ls.w||0)))?ls.r:(two?(ex.lo||''):''));
   const last=ls?(two?`zuletzt ${de(ls.w||0)} kg × ${ls.r}`:ex.k==='sec'?`zuletzt ${de(ls.r,2)} s`:`zuletzt ${ls.r}`):'';
   h+=`<div class="set ${on?'on':''}" data-i="${i}"><div class="lb">Satz ${i+1}${last?` · <i>${esc(last)}</i>`:''}</div><div class="sr ${two?'':'one'}">`;
   if(two)h+=stepper('w',i,wv,ex.k==='bw'?'+ kg':'kg',+ex.inc||2.5);
