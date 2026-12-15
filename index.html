@@ -342,7 +342,7 @@ supps:[
 {id:'s1',n:'Kreatin',d:'5 g',w:'Shake oder Frühstück',days:[]},
 {id:'s2',n:'D3 + K2',d:'1 Tropfen',w:'Frühstück',days:[]},
 {id:'s3',n:'Omega-3',d:'2 Kapseln',w:'zum Essen',days:[]},
-{id:'s4',n:'Kollagen + Vitamin C',d:'10–15 g',w:'45 min vor dem Training',days:[4,6]},
+{id:'s4',n:'Kollagen + Vitamin C',d:'10–15 g',w:'45 min vor dem Sport',days:[]},
 {id:'s5',n:'Magnesium',d:'3 Kapseln',w:'abends',days:[]},
 {id:'s6',n:'Zink-Komplex',d:'1 Kapsel',w:'Frühstück',days:[]}
 ],
@@ -352,7 +352,7 @@ meals:[
 {id:'m3',n:'Masse-Shake',kcal:1100,p:75},
 {id:'m4',n:'Abendessen',kcal:750,p:30}
 ],
-set:{timer:true,sound:true,start:'2026-12-21',goal:4,kcal:3000,prot:110,acc:'volt'}
+mv:2,set:{timer:true,sound:true,start:'2026-12-21',goal:4,kcal:3000,prot:110,acc:'volt'}
 };
 const WARM={up:['5 min Rad oder Rudergerät','Außenrotation Band 2 × 15','Band Pull-Aparts 2 × 15','Scapula-Pull-ups 1 × 10','2–3 Aufwärmsätze'],leg:['5 min Rad','Ankle Dorsiflexion 10 pro Seite','Spanish Squat 3 × 30–45 s','3 Aufwärmsätze'],run:['8–10 min einlaufen','3 × 20 s Steigerung']};
 const KINDS={kg:'Gewicht + Wdh.',bw:'Zusatzgewicht + Wdh.',reps:'Nur Wdh.',total:'Wdh.-Ziel gesamt',sec:'Zeit (s)',check:'Abhaken'};
@@ -364,8 +364,9 @@ const PULLGOAL={0:35,1:35,2:40,3:45,4:25,5:45,6:50,7:55,8:30,9:50,10:55,11:60,12
 const KEY='unit-v1';
 let P=clone(DEF);
 const S={tab:'heute',sel:today(),days:{},tests:{},meta:{lastShare:0},open:null,exChart:'incline',testChart:'run12',pday:2,psec:'train',pedit:null,padd:false,undo:null,confirm:null};
-function mergeP(x){const p=clone(DEF);if(x&&typeof x==='object'){if(x.lib)p.lib=x.lib;if(x.days)p.days=x.days;if(Array.isArray(x.supps))p.supps=x.supps;if(Array.isArray(x.meals))p.meals=x.meals;if(x.set)p.set=Object.assign(p.set,x.set);if(x.u)p.u=x.u}return p}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){P=mergeP(j.P);S.days=j.days||{};S.tests=j.tests||{};S.meta=Object.assign({lastShare:0},j.meta||{})}}catch(e){}}
+function mergeP(x){const p=clone(DEF);if(x&&typeof x==='object'){if(x.lib)p.lib=x.lib;if(x.days)p.days=x.days;if(Array.isArray(x.supps))p.supps=x.supps;if(Array.isArray(x.meals))p.meals=x.meals;if(x.set)p.set=Object.assign(p.set,x.set);if(x.u)p.u=x.u;p.mv=x.mv||1}return p}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){P=mergeP(j.P);S.days=j.days||{};S.tests=j.tests||{};S.meta=Object.assign({lastShare:0},j.meta||{});migrate()}}catch(e){}}
+function migrate(){if((P.mv||1)<2){let k=P.supps.find(s=>s.id==='s4'||/kollagen/i.test(s.n||''));if(!k){k={id:'s4',n:'Kollagen + Vitamin C',d:'10–15 g',days:[]};P.supps.splice(Math.min(3,P.supps.length),0,k)}k.days=[];k.w='45 min vor dem Sport';P.mv=2;saveNow()}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({P,days:S.days,tests:S.tests,meta:S.meta}))}catch(e){toast('Speichern fehlgeschlagen – Speicher voll?')}},250)}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify({P,days:S.days,tests:S.tests,meta:S.meta}))}catch(e){}}
 window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
