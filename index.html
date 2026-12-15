@@ -158,7 +158,7 @@ h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.025em;line-height:1.
 .nx button small{font-weight:550;opacity:.7;margin-left:6px}
 
 /* tab bar, timer, toast, modal */
-.tabs{position:fixed;left:12px;right:12px;bottom:calc(var(--bot) + 10px);z-index:30;max-width:496px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:62px;border-radius:22px;
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(var(--bot) + 10px);z-index:30;max-width:496px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:62px;border-radius:22px;
  background:rgba(18,18,20,.82);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:650;color:var(--mut);letter-spacing:.02em}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -246,6 +246,7 @@ h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.025em;line-height:1.
 <audio id="aud" preload="auto"></audio>
 <nav class="tabs">
 <button data-act="tab" data-t="heute"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Training</button>
+<button data-act="tab" data-t="ern"><svg viewBox="0 0 24 24"><path d="M12 8c-2.5-2.2-8-1.6-8 4 0 4.5 3.3 9 5.8 9 1 0 1.4-.5 2.2-.5s1.2.5 2.2.5C16.7 21 20 16.5 20 12c0-5.6-5.5-6.2-8-4z"/><path d="M12 8c0-2.2 1.2-4 3.5-4.5"/></svg>Ernährung</button>
 <button data-act="tab" data-t="fort"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Fortschritt</button>
 <button data-act="tab" data-t="plan"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Plan</button>
 </nav>
@@ -378,6 +379,7 @@ function presTxt(ex,n){if(ex.k==='check')return n+' × '+(ex.lab||'');if(ex.k===
 /* ===== UI helpers ===== */
 const ACC={volt:{n:'Volt',c:'200 255 60',on:'#0b0b0b'},eis:{n:'Eis',c:'90 220 255',on:'#06121a'},orange:{n:'Orange',c:'255 128 48',on:'#140800'},rot:{n:'Rot',c:'255 46 88',on:'#fff'},lila:{n:'Lila',c:'155 120 255',on:'#fff'}};
 function applyAcc(){const a=ACC[P.set.acc]||ACC.volt;const r=document.documentElement.style;r.setProperty('--acc',a.c);r.setProperty('--on',a.on);const c='rgb('+a.c.split(' ').join(',')+')';['cg1','cg2'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('stop-color',c)})}
+const dv=v=>v==null||v===''?'':String(v).replace('.',',');
 const bar=p=>`<span class="bar"><i style="width:${Math.round(Math.max(0,Math.min(1,p||0))*100)}%"></i></span>`;
 const pips=(d,t)=>t>0&&t<=6?`<span class="pp">${Array.from({length:t},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</span>`:`<span class="pp w">${bar(t?d/t:0)}</span>`;
 const logo=`<svg aria-hidden="true" style="color:rgb(var(--acc))"><use href="#logo"/></svg>`;
@@ -387,13 +389,9 @@ function dayTotals(d){const p=progress(d),D=peek(d),sl=suppsFor(d),sd=sl.filter(
 /* ===== TRAINING (heute) ===== */
 function renderHeute(){const d=S.sel,t=tplFor(d),w=weekNo(d),gym=isGym(t),D=peek(d),isT=d===today(),dt=parse(d),wd=dt.getDay();const R=dayTotals(d);
  let h=top(weekLabel(d),isT?'':`<button class="ib acc" data-act="today">Heute</button>`);
- const mon=mondayOf(d);h+=`<div class="ws">`;for(let i=0;i<7;i++){const x=addDays(mon,i),pp=progress(x);h+=`<button class="${x===d?'sel':''} ${x===today()?'td':''}" data-act="pick" data-d="${x}" aria-label="${DN[parse(x).getDay()]} ${fmtS(x)}"><small>${DS[parse(x).getDay()].toUpperCase()}</small><b>${parse(x).getDate()}</b>${bar(isDone(x)?1:pp.tot?pp.done/pp.tot:0)}</button>`}h+=`</div>`;
- h+=`<section class="card"><div class="ttl"><span>${isT?'Heute':DN[wd]} · ${dt.getDate()}. ${MN[dt.getMonth()]}</span></div><div class="ov">
-  <div class="ovr"><div><span>Training</span><b>${R.p.done}<small> / ${R.p.tot||0} ${t.run&&!(t.ex||[]).length?'Teile':'Sätze'}</small></b></div>${bar(isDone(d)?1:R.p.tot?R.p.done/R.p.tot:0)}</div>
-  <div class="ovr"><div><span>Supplements</span><b>${R.sd}<small> / ${R.sl.length}</small></b></div>${bar(R.sl.length?R.sd/R.sl.length:0)}</div>
-  <div class="ovr"><div><span>Essen</span><b>${de(R.k,0)}<small> / ${de(+P.set.kcal||3000,0)} kcal · ${de(R.pr,0)} g Eiweiß</small></b></div>${bar(R.k/(+P.set.kcal||3000))}</div></div></section>`;
- const ts=testsFor(d);if(ts.length)h+=`<section class="card"><div class="ttl"><span class="a">Tests</span><small>frisch, je 3 min Pause</small></div><div class="tests">${ts.map(k=>{const T=TESTS[k],c=S.tests[d+'_'+k];return`<label class="fld">${esc(T.n)}${T.goal?' · Ziel '+de(T.goal):''}<span class="u"><input inputmode="decimal" data-test="${k}" value="${c?esc(c.v):''}" placeholder="–"><em>${T.u}</em></span></label>`}).join('')}</div></section>`;
- h+=`<section class="card"><div class="ttl"><span>${esc(t.place||'Training')}</span>${t.main?`<small>${isDone(d)?'erledigt ✓':''}</small>`:''}</div><h2 style="margin-bottom:6px">${esc(t.title)}</h2>`;
+ h+=weekStrip(d,x=>{const pp=progress(x);return isDone(x)?1:pp.tot?pp.done/pp.tot:0});
+ const ts=testsFor(d);if(ts.length)h+=`<section class="card"><div class="ttl"><span class="a">Tests</span><small>frisch, je 3 min Pause</small></div><div class="tests">${ts.map(k=>{const T=TESTS[k],c=S.tests[d+'_'+k];return`<label class="fld">${esc(T.n)}${T.goal?' · Ziel '+de(T.goal):''}<span class="u"><input inputmode="decimal" data-test="${k}" value="${c?esc(dv(c.v)):''}" placeholder="–"><em>${T.u}</em></span></label>`}).join('')}</div></section>`;
+ const unit=t.run&&!(t.ex||[]).length?'Teile':'Sätze';h+=`<section class="card"><div class="ttl"><span>${isT?'Heute':DN[wd]} · ${dt.getDate()}. ${MN[dt.getMonth()].slice(0,3)}${t.place?' · '+esc(t.place):''}</span>${R.p.tot?`<small>${isDone(d)?'erledigt ✓':R.p.done+' / '+R.p.tot+' '+unit}</small>`:''}</div><h2>${esc(t.title)}</h2>${R.p.tot?`<div style="margin:10px 0 8px">${bar(isDone(d)?1:R.p.done/R.p.tot)}</div>`:'<div style="height:6px"></div>'}`;
  if(w===0){const m={2:'Erst die Tests, danach nur Rudern, Seitheben und Curls.',4:'Erst den 12-min-Lauf auf dem Laufband, dann Beine mit leichter Kniebeuge.',6:'Pendellauf: 2 Versuche, beste Zeit eintragen.'}[wd];if(m)h+=`<div class="note">${m}</div>`}
  if(deload(w)&&t.main)h+=`<div class="note">Deload: Hälfte der Sätze, gleiche Gewichte. Dazu Tests.</div>`;
  if(t.warm&&WARM[t.warm]){const L=WARM[t.warm],n=L.filter((_,i)=>D.chk['wu:'+i]).length;h+=`<button class="row ${n===L.length?'dn':''}" data-act="warm"><span class="tx"><b>Aufwärmen</b><span>${S.warmOpen?'zuklappen':L.slice(0,2).join(' · ')+' …'}</span></span>${pips(n,L.length)}<span class="ch">${S.warmOpen?'⌃':'›'}</span></button>`;
@@ -407,9 +405,21 @@ function renderHeute(){const d=S.sel,t=tplFor(d),w=weekNo(d),gym=isGym(t),D=peek
  if(!(t.ex||[]).length&&!t.run)h+=`<p class="sub">Frei. Erholung zählt auch.</p>`;
  h+=`</section>`;
  if(t.main||(t.ex||[]).length)h+=`<button class="btn ${isDone(d)?'done':''}" data-act="done">${isDone(d)?'Einheit erledigt ✓':'Einheit abschließen'}</button>`;
+ h+=`<p class="hint">Wischen für andere Tage</p>`;
+ return h}
+function weekStrip(d,fn){const mon=mondayOf(d);let h=`<div class="ws">`;for(let i=0;i<7;i++){const x=addDays(mon,i);h+=`<button class="${x===d?'sel':''} ${x===today()?'td':''}" data-act="pick" data-d="${x}" aria-label="${DN[parse(x).getDay()]} ${fmtS(x)}"><small>${DS[parse(x).getDay()].toUpperCase()}</small><b>${parse(x).getDate()}</b>${bar(fn(x))}</button>`}return h+`</div>`}
+function nutriP(x){const R=dayTotals(x),k=+P.set.kcal||3000;return((R.sl.length?R.sd/R.sl.length:0)+Math.min(1,R.k/k))/2}
+function lastWt(before){const ds=sortedDates();for(let i=ds.length-1;i>=0;i--)if(ds[i]<before&&S.days[ds[i]].wt)return{d:ds[i],v:S.days[ds[i]].wt};return null}
+/* ===== ERNÄHRUNG ===== */
+function renderErn(){const d=S.sel,D=peek(d),isT=d===today(),dt=parse(d),wd=dt.getDay(),R=dayTotals(d),K=+P.set.kcal||3000,PR=+P.set.prot||110,lw=lastWt(d);
+ let h=top('Ernährung',isT?'':`<button class="ib acc" data-act="today">Heute</button>`)+weekStrip(d,nutriP);
+ h+=`<section class="card"><div class="ttl"><span>${isT?'Heute':DN[wd]} · ${dt.getDate()}. ${MN[dt.getMonth()]}</span></div><div class="ov">
+  <div class="ovr"><div><span>Supplements</span><b>${R.sd}<small> / ${R.sl.length}</small></b></div>${bar(R.sl.length?R.sd/R.sl.length:0)}</div>
+  <div class="ovr"><div><span>Kalorien</span><b>${de(R.k,0)}<small> / ${de(K,0)} kcal</small></b></div>${bar(R.k/K)}</div>
+  <div class="ovr"><div><span>Eiweiß</span><b>${de(R.pr,0)}<small> / ${de(PR,0)} g</small></b></div>${bar(R.pr/PR)}</div></div></section>`;
  h+=`<section class="card"><div class="ttl"><span>Supplements</span><small>${R.sd} / ${R.sl.length}</small></div><div class="tg2">${R.sl.map(s=>`<button class="chip ${D.sup[s.id]?'on':''}" data-act="sup" data-id="${esc(s.id)}" aria-pressed="${!!D.sup[s.id]}"><b>${esc(s.n)}</b><span>${esc(s.d)}${s.w?' · '+esc(s.w):''}</span></button>`).join('')}</div></section>`;
- h+=`<section class="card"><div class="ttl"><span>Essen</span><small>${de(R.pr,0)} / ${de(+P.set.prot||110,0)} g Eiweiß</small></div><div class="tg2">${P.meals.map(m=>`<button class="chip ${D.food[m.id]?'on':''}" data-act="food" data-id="${esc(m.id)}" aria-pressed="${!!D.food[m.id]}"><b>${esc(m.n)}</b><span>${de(m.kcal,0)} kcal · ${de(m.p,0)} g</span></button>`).join('')}</div>
- <div class="inl"><label for="wt">Gewicht morgens<small>${[1,3,5].includes(wd)?'heute wiegen':'Mo, Mi, Fr'}</small></label><span class="u"><input id="wt" inputmode="decimal" data-wt="1" value="${D.wt!=null?esc(D.wt):''}" placeholder="55,5"><em>kg</em></span></div></section>`;
+ h+=`<section class="card"><div class="ttl"><span>Essen</span><small>${de(R.k,0)} kcal · ${de(R.pr,0)} g Eiweiß</small></div><div class="tg2">${P.meals.map(m=>`<button class="chip ${D.food[m.id]?'on':''}" data-act="food" data-id="${esc(m.id)}" aria-pressed="${!!D.food[m.id]}"><b>${esc(m.n)}</b><span>${de(m.kcal,0)} kcal · ${de(m.p,0)} g</span></button>`).join('')}</div></section>`;
+ h+=`<section class="card"><div class="ttl"><span>Gewicht</span><small>Ziel 58–59 kg</small></div><div class="inl" style="margin:0;padding:0;border:0"><label for="wt">Morgens, nüchtern<small>${[1,3,5].includes(wd)?'Heute wiegen':'Wiegen: Mo, Mi, Fr'}${lw?' · zuletzt '+de(lw.v)+' kg ('+fmtS(lw.d)+')':''}</small></label><span class="u"><input id="wt" inputmode="decimal" data-wt="1" value="${esc(dv(D.wt))}" placeholder="55,5"><em>kg</em></span></div></section>`;
  h+=`<p class="hint">Wischen für andere Tage</p>`;
  return h}
 function runBlock(d){const t=tplFor(d),D=peek(d),w=weekNo(d);
@@ -444,7 +454,7 @@ function renderSheet(){const el=$('#sheet');const id=S.open;if(!id||!P.lib[id]){
  if(nxt.length)h+=`<section class="card"><div class="ttl"><span>Weiter mit</span><small>frei wählbar</small></div><div class="nx">${nxt.map((x,i)=>{const p=exProg(x,d,w,gym);return`<button class="${i===0?'pri':''}" data-act="open" data-ex="${x}">${i===0?'→ ':''}${esc(P.lib[x].n)}${p.done?`<small>${p.done}/${p.tot}</small>`:''}</button>`}).join('')}</div></section>`;
  else h+=`<button class="btn" data-act="close">Alle Übungen erledigt – zurück</button>`;
  h+=`</div></div>`;const sc=$('#shs');const keep=sc?sc.scrollTop:0;const same=el.dataset.id===id;el.innerHTML=h;el.dataset.id=id;if(same)$('#shs').scrollTop=keep}
-function stepper(f,i,v,lab,step){return`<div class="sp"><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${-step}" aria-label="${esc(lab)} weniger">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" value="${esc(v)}" aria-label="${esc(lab)} Satz ${i+1}"><em>${esc(lab)}</em></label><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${step}" aria-label="${esc(lab)} mehr">+</button></div>`}
+function stepper(f,i,v,lab,step){return`<div class="sp"><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${-step}" aria-label="${esc(lab)} weniger">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" value="${esc(dv(v))}" aria-label="${esc(lab)} Satz ${i+1}"><em>${esc(lab)}</em></label><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${step}" aria-label="${esc(lab)} mehr">+</button></div>`}
 
 /* ===== FORTSCHRITT ===== */
 const charts=[];
@@ -501,7 +511,7 @@ function renderPlan(){let h=top('Plan')+`<div class="seg">${[['train','Training'
 /* ===== render ===== */
 let wantR=false;
 function render(force){const a=document.activeElement;if(!force&&a&&/INPUT|SELECT/.test(a.tagName)){wantR=true;return}wantR=false;charts.length=0;applyAcc();
- const v=S.tab==='fort'?renderFort():S.tab==='plan'?renderPlan():renderHeute();$('#view').innerHTML=v;
+ const v=S.tab==='fort'?renderFort():S.tab==='plan'?renderPlan():S.tab==='ern'?renderErn():renderHeute();$('#view').innerHTML=v;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));drawCharts();renderSheet();renderModal()}
 function renderModal(){const c=S.confirm;$('#modal').innerHTML=c?`<div class="modal"><div class="card"><h3>${esc(c.t)}</h3><p class="sub">${esc(c.m)}</p><button class="btn" data-act="cyes">${esc(c.y)}</button><button class="btn sec" data-act="cno">Abbrechen</button></div></div>`:''}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(wantR&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName)))render()},150));
@@ -548,7 +558,7 @@ function restore(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.pars
 function autoDone(d){const D=dayData(d),p=progress(d);if(p.tot&&p.done>=p.tot&&!D.done){D.done=true;toast('Einheit geschafft. Stark!',()=>share(false),'An Claude senden')}}
 function setVal(id,i,f,v){const D=dayData(S.sel);const a=D.sets[id]||(D.sets[id]=[]);while(a.length<=i)a.push({w:null,r:null,d:false});a[i][f]=v;touchD(S.sel);return a[i]}
 const ACT={
-tab:b=>{S.tab=b.dataset.t;S.open=null;if(S.tab==='heute')S.sel=today();window.scrollTo(0,0);render(true)},
+tab:b=>{const day=x=>x==='heute'||x==='ern';const prev=S.tab;S.tab=b.dataset.t;S.open=null;if(day(S.tab)&&!day(prev))S.sel=today();window.scrollTo(0,0);render(true)},
 today:()=>{go(today())},
 pick:b=>{go(b.dataset.d)},
 warm:()=>{S.warmOpen=!S.warmOpen;render(true)},
@@ -613,7 +623,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('in
 /* ===== swipe between days ===== */
 function go(d,dir){if(!dir)dir=d>S.sel?1:-1;if(d===S.sel){render(true);return}S.sel=d;render(true);const v=$('#view');v.classList.remove('slide-l','slide-r');void v.offsetWidth;v.classList.add(dir>0?'slide-l':'slide-r')}
 let sx=0,sy=0,st=0,sok=false;
-$('#main').addEventListener('touchstart',e=>{if(S.tab!=='heute'||S.open||e.touches.length!==1){sok=false;return}const t=e.target;sok=!t.closest('input,select');sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
+$('#main').addEventListener('touchstart',e=>{if((S.tab!=='heute'&&S.tab!=='ern')||S.open||e.touches.length!==1){sok=false;return}const t=e.target;sok=!t.closest('input,select');sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
 $('#main').addEventListener('touchend',e=>{if(!sok)return;sok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-st<800){go(addDays(S.sel,dx<0?1:-1),dx<0?1:-1)}},{passive:true});
 
 /* ===== start ===== */
