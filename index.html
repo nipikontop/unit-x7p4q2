@@ -163,7 +163,9 @@ h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.025em;line-height:1.
 .set:first-of-type{border-top:0;padding-top:0}
 .set .lb{font:650 10.5px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
 .set .lb i{font-style:normal;letter-spacing:0;text-transform:none;font-size:12px;font-weight:500;color:#aeaeb2}
-.sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 46px;gap:8px}
+.sr{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 46px;gap:8px}
+.sp.w4{grid-template-columns:30px minmax(0,1fr) 30px 40px}
+.sp .half{height:46px;font-size:11.5px;font-weight:750;color:rgb(var(--acc));border-left:1px solid var(--line)}
 .sr.one{grid-template-columns:minmax(0,1fr) 46px}
 .sp{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;height:48px}
 .sp button{height:46px;font-size:21px;color:var(--mut)}
@@ -303,13 +305,13 @@ const clone=o=>JSON.parse(JSON.stringify(o??null));
 /* ===== default plan ===== */
 const DEF={
 lib:{
-pull_w:{n:'Klimmzüge mit Zusatzgewicht',k:'bw',s:3,lo:5,hi:8,rest:150,inc:2.5,t:'Weit gegriffen, unten nicht durchhängen. Start mit +5 kg.'},
+pull_w:{n:'Klimmzüge mit Zusatzgewicht',k:'bw',s:3,lo:5,hi:8,rest:180,inc:2.5,t:'Weit gegriffen, unten nicht durchhängen. Start mit +5 kg.'},
 pull_rep:{n:'Klimmzüge Wiederholungsziel',k:'total',s:6,rest:90,t:'Weit gegriffen. So wenige Sätze wie möglich, jeder 1–2 Wdh. vor Versagen.'},
 incline:{n:'Schrägbankdrücken KH',k:'kg',s:3,lo:6,hi:10,rest:150,inc:2,t:'Bank ca. 30°.'},
-dip_w:{n:'Dips mit Zusatzgewicht',k:'bw',s:3,lo:6,hi:10,rest:120,inc:2.5,t:'Erst wenn sie ohne Gewicht schmerzfrei sind. Nur bis Oberarm parallel.'},
+dip_w:{n:'Dips mit Zusatzgewicht',k:'bw',s:3,lo:6,hi:10,rest:150,inc:2.5,t:'Erst wenn sie ohne Gewicht schmerzfrei sind. Nur bis Oberarm parallel.'},
 dip_bw:{n:'Dips Körpergewicht',k:'reps',s:3,rest:120,t:'Jeder Satz 1–2 Wdh. vor Versagen. Nur bis Oberarm parallel.'},
 row:{n:'Rudermaschine breit',k:'kg',s:3,lo:8,hi:12,rest:120,inc:2.5},
-lat:{n:'Seitheben Maschine',k:'kg',s:4,lo:12,hi:15,rest:60,inc:2.5,t:'Ohne Schwung, nur bis Schulterhöhe.'},
+lat:{n:'Seitheben Maschine',k:'kg',s:4,lo:12,hi:15,rest:90,inc:2.5,t:'Ohne Schwung, nur bis Schulterhöhe.'},
 curl:{n:'Bizeps-Curl Kabel',k:'kg',s:2,lo:8,hi:12,rest:60,inc:2.5,t:'Kurze Stange. Ellbogen seitlich am Körper, nicht abstützen.'},
 crunch:{n:'Kabel-Crunch',k:'kg',s:3,lo:10,hi:15,rest:60,inc:2.5,t:'Hüfte fest, Oberkörper einrollen.'},
 box:{n:'Box Jumps',k:'check',s:3,sb:[3,4,4],lab:'3 Wdh.',rest:90,t:'Hoch springen, weich landen, runtersteigen.'},
@@ -352,7 +354,7 @@ meals:[
 {id:'m3',n:'Masse-Shake',kcal:1100,p:75},
 {id:'m4',n:'Abendessen',kcal:750,p:30}
 ],
-mv:2,set:{timer:true,sound:true,start:'2026-12-21',goal:4,kcal:3000,prot:110,acc:'volt'}
+mv:3,set:{mode:'notif',timer:true,sound:true,start:'2026-12-21',goal:4,kcal:3000,prot:110,acc:'volt'}
 };
 const WARM={up:['5 min Rad oder Rudergerät','Außenrotation Band 2 × 15','Band Pull-Aparts 2 × 15','Scapula-Pull-ups 1 × 10','2–3 Aufwärmsätze'],leg:['5 min Rad','Ankle Dorsiflexion 10 pro Seite','Spanish Squat 3 × 30–45 s','3 Aufwärmsätze'],run:['8–10 min einlaufen','3 × 20 s Steigerung']};
 const KINDS={kg:'Gewicht + Wdh.',bw:'Zusatzgewicht + Wdh.',reps:'Nur Wdh.',total:'Wdh.-Ziel gesamt',sec:'Zeit (s)',check:'Abhaken'};
@@ -366,7 +368,8 @@ let P=clone(DEF);
 const S={tab:'heute',sel:today(),days:{},tests:{},meta:{lastShare:0},open:null,exChart:'incline',testChart:'run12',pday:2,psec:'train',pedit:null,padd:false,undo:null,confirm:null};
 function mergeP(x){const p=clone(DEF);if(x&&typeof x==='object'){if(x.lib)p.lib=x.lib;if(x.days)p.days=x.days;if(Array.isArray(x.supps))p.supps=x.supps;if(Array.isArray(x.meals))p.meals=x.meals;if(x.set)p.set=Object.assign(p.set,x.set);if(x.u)p.u=x.u;p.mv=x.mv||1}return p}
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){P=mergeP(j.P);S.days=j.days||{};S.tests=j.tests||{};S.meta=Object.assign({lastShare:0},j.meta||{});migrate()}}catch(e){}}
-function migrate(){if((P.mv||1)<2){let k=P.supps.find(s=>s.id==='s4'||/kollagen/i.test(s.n||''));if(!k){k={id:'s4',n:'Kollagen + Vitamin C',d:'10–15 g',days:[]};P.supps.splice(Math.min(3,P.supps.length),0,k)}k.days=[];k.w='45 min vor dem Sport';P.mv=2;saveNow()}}
+function migrate(){if((P.mv||1)<2){let k=P.supps.find(s=>s.id==='s4'||/kollagen/i.test(s.n||''));if(!k){k={id:'s4',n:'Kollagen + Vitamin C',d:'10–15 g',days:[]};P.supps.splice(Math.min(3,P.supps.length),0,k)}k.days=[];k.w='45 min vor dem Sport';P.mv=2;saveNow()}
+ if(P.mv<3){const R={pull_w:[150,180],dip_w:[120,150],lat:[60,90]};for(const id in R){const e=P.lib[id];if(e&&e.rest===R[id][0])e.rest=R[id][1]}P.mv=3;saveNow()}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({P,days:S.days,tests:S.tests,meta:S.meta}))}catch(e){toast('Speichern fehlgeschlagen – Speicher voll?')}},250)}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify({P,days:S.days,tests:S.tests,meta:S.meta}))}catch(e){}}
 window.addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
@@ -484,13 +487,13 @@ function renderSheet(){const el=$('#sheet');const id=S.open;if(!id||!P.lib[id]){
   const rv=s.r!=null?s.r:(ls&&ls.r!=null&&!(sg&&(sg.up||sg.down||sg.next!==(ls.w||0)))?ls.r:(two?(ex.lo||''):''));
   const last=ls?(two?`zuletzt ${de(ls.w||0)} kg × ${ls.r}`:ex.k==='sec'?`zuletzt ${de(ls.r,2)} s`:`zuletzt ${ls.r}`):'';
   h+=`<div class="set ${on?'on':''}" data-i="${i}"><div class="lb">Satz ${i+1}${last?` · <i>${esc(last)}</i>`:''}</div><div class="sr ${two?'':'one'}">`;
-  if(two)h+=stepper('w',i,wv,ex.k==='bw'?'+ kg':'kg',+ex.inc||2.5);
+  if(two)h+=stepper('w',i,wv,ex.k==='bw'?'+ kg':'kg',1);
   h+=stepper('r',i,rv,ex.k==='sec'?'Sek.':'Wdh.',ex.k==='sec'?.1:1)+`<button class="ck" data-act="ck" data-i="${i}" aria-label="Satz ${i+1} ${on?'zurücksetzen':'erledigt'}"></button></div></div>`}
  h+=`<button class="add" data-act="addset">+ Satz</button></section>`;
  if(nxt.length)h+=`<section class="card"><div class="ttl"><span>Weiter mit</span><small>frei wählbar</small></div><div class="nx">${nxt.map((x,i)=>{const p=exProg(x,d,w,gym);return`<button class="${i===0?'pri':''}" data-act="open" data-ex="${x}">${i===0?'→ ':''}${esc(P.lib[x].n)}${p.done?`<small>${p.done}/${p.tot}</small>`:''}</button>`}).join('')}</div></section>`;
  else h+=`<button class="btn" data-act="close">Alle Übungen erledigt – zurück</button>`;
  h+=`</div></div>`;const sc=$('#shs');const keep=sc?sc.scrollTop:0;const same=el.dataset.id===id;el.innerHTML=h;el.dataset.id=id;if(same)$('#shs').scrollTop=keep;else $('#shs').classList.add('op')}
-function stepper(f,i,v,lab,step){return`<div class="sp"><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${-step}" aria-label="${esc(lab)} weniger">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" value="${esc(dv(v))}" aria-label="${esc(lab)} Satz ${i+1}"><em>${esc(lab)}</em></label><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${step}" aria-label="${esc(lab)} mehr">+</button></div>`}
+function stepper(f,i,v,lab,step){const w=f==='w';return`<div class="sp${w?' w4':''}"><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${-step}" aria-label="${esc(lab)} weniger">−</button><label><input inputmode="decimal" data-f="${f}" data-i="${i}" value="${esc(dv(v))}" aria-label="${esc(lab)} Satz ${i+1}"><em>${esc(lab)}</em></label><button data-act="stp" data-f="${f}" data-i="${i}" data-s="${step}" aria-label="${esc(lab)} mehr">+</button>${w?`<button class="half" data-act="stp" data-f="w" data-i="${i}" data-s="0.5" aria-label="0,5 kg mehr">+0,5</button>`:''}</div>`}
 
 /* ===== FORTSCHRITT ===== */
 const charts=[];
@@ -539,7 +542,7 @@ function renderPlan(){let h=top('Plan')+`<div class="seg">${[['train','Training'
  if(S.psec==='supps')h+=`<section class="card">${P.supps.map((s,i)=>`<div class="ed" style="border-top:${i?'1px solid var(--line)':'0'}"><label class="fld">Name<input data-p="supp" data-i="${i}" data-k="n" value="${esc(s.n)}"></label><div class="row2"><label class="fld">Menge<input data-p="supp" data-i="${i}" data-k="d" value="${esc(s.d)}"></label><label class="fld">Wann<input data-p="supp" data-i="${i}" data-k="w" value="${esc(s.w)}"></label></div><div class="days">${DORD.map(d=>`<button class="${(s.days||[]).includes(d)?'on':''}" data-act="sday" data-i="${i}" data-d="${d}">${DS[d]}</button>`).join('')}</div><button class="lnk" style="text-align:left;color:#ff5a72" data-act="sdel" data-i="${i}">Entfernen</button></div>`).join('')}<p class="sub">Keine Tage gewählt = jeden Tag.</p><button class="add" data-act="sadd">+ Supplement</button></section>`;
  if(S.psec==='meals')h+=`<section class="card">${P.meals.map((m,i)=>`<div class="ed" style="border-top:${i?'1px solid var(--line)':'0'}"><label class="fld">Name<input data-p="meal" data-i="${i}" data-k="n" value="${esc(m.n)}"></label><div class="row2"><label class="fld">kcal<input inputmode="numeric" data-p="meal" data-i="${i}" data-k="kcal" value="${esc(m.kcal)}"></label><label class="fld">Eiweiß (g)<input inputmode="numeric" data-p="meal" data-i="${i}" data-k="p" value="${esc(m.p)}"></label></div><button class="lnk" style="text-align:left;color:#ff5a72" data-act="mdel" data-i="${i}">Entfernen</button></div>`).join('')}<button class="add" data-act="madd">+ Mahlzeit</button></section>`;
  if(S.psec==='set'){const s=P.set;h+=`<section class="card"><div class="ttl"><span>Farbe</span><small>${esc((ACC[s.acc]||ACC.volt).n)}</small></div><div class="sws">${Object.entries(ACC).map(([k,a])=>`<button class="${(s.acc||'volt')===k?'on':''}" style="background:rgb(${a.c.split(' ').join(',')})" data-act="acc" data-k="${k}" aria-label="${a.n}"></button>`).join('')}</div></section>
- <section class="card"><div class="sw"><span>Pausen-Timer</span><button class="tgl ${s.timer?'on':''}" data-act="stg" data-k="timer" aria-label="Pausen-Timer"></button></div><div class="sw"><span>Ton am Ende der Pause</span><button class="tgl ${s.sound?'on':''}" data-act="stg" data-k="sound" aria-label="Ton"></button></div><button class="lnk" data-act="testsound">Ton testen</button></section>
+ <section class="card"><div class="sw"><span>Pausen-Timer</span><button class="tgl ${s.timer?'on':''}" data-act="stg" data-k="timer" aria-label="Pausen-Timer"></button></div><div class="sw"><span>Ton am Ende der Pause</span><button class="tgl ${s.sound?'on':''}" data-act="stg" data-k="sound" aria-label="Ton"></button></div><div class="sw" style="align-items:center"><span>Ton-Art<small style="display:block;color:var(--mut);font-size:12px;font-weight:500;margin-top:2px">${s.mode==='media'?'Kommt immer, pausiert aber deine Musik':('Notification' in window&&Notification.permission==='denied')?'Mitteilungen blockiert – in den Handy-Einstellungen für UNIT erlauben':'Wie bei WhatsApp – Musik läuft weiter'}</small></span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr));width:184px;flex:none"><button class="${s.mode!=='media'?'on':''}" data-act="smode" data-k="notif">Mitteilung</button><button class="${s.mode==='media'?'on':''}" data-act="smode" data-k="media">Medien</button></div></div><button class="lnk" data-act="testsound">Ton testen</button></section>
  <section class="card"><div class="row2"><label class="fld">Start Woche 1<input type="date" data-p="set" data-k="start" value="${esc(s.start)}"></label><label class="fld">Wochenziel<input inputmode="numeric" data-p="set" data-k="goal" value="${esc(s.goal)}"></label><label class="fld">Kalorien<input inputmode="numeric" data-p="set" data-k="kcal" value="${esc(s.kcal)}"></label><label class="fld">Eiweiß (g)<input inputmode="numeric" data-p="set" data-k="prot" value="${esc(s.prot)}"></label></div></section>
  <section class="card"><div class="ttl"><span>Daten</span></div><p class="sub" style="margin-bottom:12px">Deine Einträge liegen nur auf diesem Gerät und bleiben bei Updates erhalten. Ab und zu ein Backup schadet nicht.</p><div class="row2"><button class="btn sec" data-act="backup">Backup speichern</button><label class="btn sec" style="cursor:pointer">Backup laden<input type="file" accept="application/json,.json" data-file="1" hidden></label></div><button class="lnk" data-act="reset" style="margin-top:6px">Plan auf Standard zurücksetzen</button></section>`}
  return h}
@@ -563,12 +566,22 @@ function wav(sec){const sr=8000,beeps=[[0,880],[.3,880],[.6,1320]],tail=1.1;cons
  for(const[o,f]of beeps){const s0=Math.floor((sec+o)*sr),len=Math.floor(.2*sr);for(let i=0;i<len&&s0+i<n;i++){const env=Math.min(1,i/80,(len-i)/400);pcm[s0+i]=Math.round(22000*env*Math.sin(2*Math.PI*f*i/sr))}}
  return new Blob([buf],{type:'audio/wav'})}
 function playFor(sec){if(!P.set.sound)return;try{if(TM.url)URL.revokeObjectURL(TM.url);TM.url=URL.createObjectURL(wav(Math.max(0,sec)));aud.src=TM.url;aud.currentTime=0;const p=aud.play();if(p&&p.catch)p.catch(()=>{});if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Pause · '+TM.lbl,artist:'UNIT',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});try{navigator.mediaSession.setActionHandler('pause',()=>stopTimer());navigator.mediaSession.setActionHandler('stop',()=>stopTimer())}catch(e){}}}catch(e){}}
-function tick(){const left=(TM.end-Date.now())/1000;$('#tleft').textContent=mmss(Math.ceil(Math.max(0,left)));$('#tfill').style.width=(Math.max(0,left)/TM.dur*100).toFixed(1)+'%';
- if(left<=0){clearInterval(TM.iv);TM.iv=null;$('#tlbl').textContent='Pause vorbei · nächster Satz';$('#timer').classList.add('fin');try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}setTimeout(()=>{if(!TM.iv)$('#timer').hidden=true},7000)}}
-function startTimer(sec,lbl){if(!P.set.timer||!sec)return;TM.dur=sec;TM.end=Date.now()+sec*1000;TM.lbl=lbl||'Pause';$('#tlbl').textContent=TM.lbl;$('#timer').hidden=false;$('#timer').classList.remove('fin');clearInterval(TM.iv);TM.iv=setInterval(tick,250);tick();playFor(sec)}
-function shiftTimer(ds){if(!TM.end)return;TM.end+=ds*1000;const left=(TM.end-Date.now())/1000;TM.dur=Math.max(TM.dur,left);if(left<=0){stopTimer();return}if(!TM.iv){TM.iv=setInterval(tick,250);$('#timer').classList.remove('fin');$('#tlbl').textContent=TM.lbl}tick();playFor(left)}
-function stopTimer(){clearInterval(TM.iv);TM.iv=null;TM.end=0;$('#timer').hidden=true;try{aud.pause()}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TM.iv)tick()});
+let AC2=null;function ac(){try{AC2=AC2||new (window.AudioContext||window.webkitAudioContext)();if(AC2.state==='suspended')AC2.resume()}catch(e){}return AC2}
+function beep(){const c=ac();if(!c)return;const t0=c.currentTime+.03;[[0,880],[.3,880],[.6,1320]].forEach(([o,f])=>{const os=c.createOscillator(),g=c.createGain();os.type='sine';os.frequency.value=f;g.gain.setValueAtTime(0,t0+o);g.gain.linearRampToValueAtTime(.45,t0+o+.01);g.gain.exponentialRampToValueAtTime(.001,t0+o+.2);os.connect(g);g.connect(c.destination);os.start(t0+o);os.stop(t0+o+.22)})}
+const swReady=()=>('serviceWorker' in navigator)?Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),1500))]):Promise.resolve(null);
+const notifMode=()=>P.set.sound&&P.set.mode!=='media';
+function prepSound(){if(!notifMode())return;ac();if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p!=='granted')toast('Ohne Mitteilungen kommt der Ton nur, wenn UNIT offen ist.')}).catch(()=>{})}}
+async function alertEnd(){try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+ if(!notifMode())return;let shown=false;
+ if('Notification' in window&&Notification.permission==='granted'){try{const r=await swReady();if(r){await r.showNotification('Pause vorbei',{body:'Nächster Satz: '+TM.lbl,tag:'unit-timer',renotify:true,icon:'icon-192.png',badge:'badge-96.png',vibrate:[200,100,200]});shown=true}}catch(e){}}
+ if(!shown)beep()}
+function tick(){const left=(TM.end-Date.now())/1000;$('#tleft').textContent=mmss(Math.ceil(Math.max(0,left)));$('#tfill').style.width=(Math.max(0,left)/TM.dur*100).toFixed(1)+'%';if(left<=0)endTimer()}
+function endTimer(){if(TM.fired)return;TM.fired=true;clearInterval(TM.iv);TM.iv=null;clearTimeout(TM.to);$('#tleft').textContent='0:00';$('#tfill').style.width='0%';$('#tlbl').textContent='Pause vorbei · nächster Satz';$('#timer').classList.add('fin');alertEnd();setTimeout(()=>{if(!TM.iv)$('#timer').hidden=true},7000)}
+function arm(){clearTimeout(TM.to);TM.fired=false;TM.to=setTimeout(endTimer,Math.max(0,TM.end-Date.now()));clearInterval(TM.iv);TM.iv=setInterval(tick,250);tick()}
+function startTimer(sec,lbl){if(!P.set.timer||!sec)return;TM.dur=sec;TM.end=Date.now()+sec*1000;TM.lbl=lbl||'Pause';$('#tlbl').textContent=TM.lbl;$('#timer').hidden=false;$('#timer').classList.remove('fin');prepSound();arm();if(P.set.mode==='media')playFor(sec)}
+function shiftTimer(ds){if(!TM.end)return;TM.end+=ds*1000;const left=(TM.end-Date.now())/1000;TM.dur=Math.max(TM.dur,left);if(left<=0){stopTimer();return}$('#timer').classList.remove('fin');$('#tlbl').textContent=TM.lbl;arm();if(P.set.mode==='media')playFor(left)}
+function stopTimer(){clearInterval(TM.iv);TM.iv=null;clearTimeout(TM.to);TM.end=0;TM.fired=true;$('#timer').hidden=true;try{aud.pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(TM.iv)tick();swReady().then(r=>r&&r.getNotifications({tag:'unit-timer'})).then(ns=>(ns||[]).forEach(n=>n.close())).catch(()=>{})});
 
 /* ===== share link to Claude / import ===== */
 async function pack(o){const json=JSON.stringify(o);let bytes,pre='j';try{if(window.CompressionStream){const st=new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());pre='z'}}catch(e){}if(!bytes)bytes=new TextEncoder().encode(json);let s='';for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return pre+'.'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -583,11 +596,11 @@ async function share(all){const since=all?0:(S.meta.lastShare||0);const days={},
  try{await navigator.clipboard.writeText(text+'\n'+url);mark();toast('Link kopiert. Füg ihn im Chat mit Claude ein.')}catch(e){S.confirm={t:'Link',m:url,y:'OK',fn:()=>{}};renderModal()}}
 async function checkImport(){const h=location.hash;if(!h.startsWith('#u='))return;let data;try{data=await unpack(decodeURIComponent(h.slice(3)))}catch(e){toast('Link konnte nicht gelesen werden.');return}finally{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
  if(!data||data.app!=='UNIT')return;const nd=Object.keys(data.days||{}).length,nt=Object.keys(data.tests||{}).length;
- S.confirm={t:'Daten übernehmen?',m:`Der Link enthält ${nd} ${nd===1?'Tag':'Tage'} und ${nt} ${nt===1?'Test':'Tests'}${data.P?' und den Plan':''}. Neuere Einträge auf diesem Gerät bleiben erhalten.`,y:'Übernehmen',fn:()=>{for(const[d,D]of Object.entries(data.days||{})){const l=S.days[d];if(!l||(D.u||0)>(l.u||0))S.days[d]=D}for(const[id,t]of Object.entries(data.tests||{})){const l=S.tests[id];if(!l||(t.u||0)>(l.u||0))S.tests[id]=t}if(data.P&&(data.P.u||0)>(P.u||0))P=mergeP(data.P);saveNow();toast('Daten übernommen.')}};render(true)}
+ S.confirm={t:'Daten übernehmen?',m:`Der Link enthält ${nd} ${nd===1?'Tag':'Tage'} und ${nt} ${nt===1?'Test':'Tests'}${data.P?' und den Plan':''}. Neuere Einträge auf diesem Gerät bleiben erhalten.`,y:'Übernehmen',fn:()=>{for(const[d,D]of Object.entries(data.days||{})){const l=S.days[d];if(!l||(D.u||0)>(l.u||0))S.days[d]=D}for(const[id,t]of Object.entries(data.tests||{})){const l=S.tests[id];if(!l||(t.u||0)>(l.u||0))S.tests[id]=t}if(data.P&&(data.P.u||0)>(P.u||0)){P=mergeP(data.P);migrate()}saveNow();toast('Daten übernommen.')}};render(true)}
 window.addEventListener('hashchange',checkImport);
 function backup(){const blob=new Blob([JSON.stringify({app:'UNIT',v:1,P,days:S.days,tests:S.tests},null,1)],{type:'application/json'});const name='UNIT-Backup-'+today()+'.json';const file=new File([blob],name,{type:'application/json'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function restore(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='UNIT')throw 0;S.confirm={t:'Backup laden?',m:'Plan und alle Einträge werden durch das Backup ersetzt.',y:'Laden',fn:()=>{P=mergeP(j.P);S.days=j.days||{};S.tests=j.tests||{};saveNow();toast('Backup geladen.')}};renderModal()}catch(e){toast('Das ist kein UNIT-Backup.')}};r.readAsText(f)}
+function restore(f){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='UNIT')throw 0;S.confirm={t:'Backup laden?',m:'Plan und alle Einträge werden durch das Backup ersetzt.',y:'Laden',fn:()=>{P=mergeP(j.P);S.days=j.days||{};S.tests=j.tests||{};migrate();saveNow();toast('Backup geladen.')}};renderModal()}catch(e){toast('Das ist kein UNIT-Backup.')}};r.readAsText(f)}
 
 
 /* ===== actions ===== */
@@ -614,7 +627,8 @@ done:()=>{const d=S.sel,D=dayData(d);if(isDone(d)){D.done=false;const p=progress
 stg:b=>{const k=b.dataset.k;P.set[k]=!P.set[k];if(k==='timer'&&!P.set.timer)stopTimer();touchP();render(true)},
 acc:b=>{P.set.acc=b.dataset.k;touchP();render(true)},
 tmin:()=>shiftTimer(-15),tplus:()=>shiftTimer(15),tstop:()=>stopTimer(),
-testsound:()=>{const s=P.set.sound;P.set.sound=true;TM.lbl='Test';playFor(0);P.set.sound=s},
+testsound:()=>{const s=P.set.sound;if(P.set.mode==='media'){P.set.sound=true;TM.lbl='Test';playFor(0);P.set.sound=s;return}ac();const go=()=>{toast('Test in 5 s – sperr ruhig das Handy oder wechsel die App.');setTimeout(()=>{P.set.sound=true;TM.lbl='Test';alertEnd().finally(()=>{P.set.sound=s})},5000)};if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().finally(go);else go()},
+smode:b=>{P.set.mode=b.dataset.k;touchP();if(P.set.mode!=='media'){ac();if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission().finally(()=>render(true));return}}render(true)},
 share:b=>share(b.dataset.all==='1'),
 tsel:b=>{S.testChart=b.dataset.k;render(true)},
 tadd:()=>{const dt=$('[data-tf="date"]').value||today(),v=num($('[data-tf="v"]').value);if(v==null){toast('Bitte einen Wert eintragen.');return}S.tests[dt+'_'+S.testChart]={type:S.testChart,v,date:dt,u:Date.now()};save();toast('Test gespeichert.');render(true)},

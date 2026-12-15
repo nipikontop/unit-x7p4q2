@@ -1,6 +1,6 @@
 // UNIT – Offline-Speicher: App startet auch ohne Internet. Deine Einträge liegen getrennt im Speicher des Handys und bleiben bei Updates erhalten.
-const CACHE = 'unit-6';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './fonts/inter-var.woff2'];
+const CACHE = 'unit-7';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './badge-96.png', './fonts/inter-var.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
